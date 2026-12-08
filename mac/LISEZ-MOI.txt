@@ -1,0 +1,7 @@
+Fables x The Mix - version de test Mac (Apple Silicon et Intel, macOS 11+)
+
+1. Clic droit sur Installer.command > Ouvrir > Ouvrir (premiere fois seulement, macOS demande confirmation).
+2. Relancer le DAW. Logic : AU. Ableton, Reaper, Cubase : VST3.
+Les .app = versions autonomes, a lancer avec clic droit > Ouvrir.
+
+Si macOS bloque encore : Terminal, taper   xattr -dr com.apple.quarantine   puis glisser le dossier, Entree.
