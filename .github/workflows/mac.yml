@@ -1,5 +1,5 @@
 name: Build Mac
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 jobs:
   mac:
     runs-on: macos-15-intel

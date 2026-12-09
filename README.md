@@ -1,17 +1,35 @@
-# Fables x The Mix : plugins de test pour Mac
+# Fables x The Mix : plugins pour Mac (à compiler)
 
-PARALLEL + la suite de plugins The Mix x Fables. Version de test : VST3 (Ableton, Reaper, Cubase...), AU (Logic) et versions autonomes (.app). Apple Silicon et Intel, macOS 11 ou plus. Pas de Pro Tools (AAX) pour l'instant.
+Contenu : PARALLEL + la suite The Mix (code dans `tmf/code`, DSP partagé dans `Calyx/source/dsp`).
+Formats produits : VST3, AU (Logic) et Standalone, binaire universel (Apple Silicon + Intel).
+Pas d'AAX/Pro Tools : il faut le programme développeur Avid et la signature PACE.
 
-## Installer (rien à compiler)
+## Méthode A : compiler sur ton Mac avec Claude Code (recommandé)
 
-1. Onglet **Actions** du dépôt, dernière compilation verte, en bas : **Artifacts** > `Fables-x-The-Mix-Mac`. Télécharger, dézipper (deux fois si besoin).
-2. Clic droit sur `Installer.command` > **Ouvrir** > **Ouvrir**. macOS demande confirmation la première fois : plugins non signés Apple (test).
-3. Relancer le DAW. Logic : Réglages > Plug-ins > rescanner si besoin.
+Prérequis : Xcode (App Store, puis l'ouvrir une fois), CMake (`brew install cmake`), git.
 
-Toujours bloqué : Terminal, `xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins`, Entrée.
+Ouvre Claude Code dans le dossier du repo cloné et colle ce prompt :
 
-## Compiler soi-même (si les Actions échouent)
+> Compile ce projet JUCE pour macOS. Étapes :
+> 1. `git clone --filter=blob:none https://github.com/juce-framework/JUCE Krysalys/JUCE && git -C Krysalys/JUCE checkout 454fe891acc8204f99f4ef1e3a28c84b1a4da145`
+> 2. Ajoute le format AU : `sed -i '' 's/FORMATS VST3 Standalone/FORMATS VST3 AU Standalone/' tmf/code/CMakeLists.txt tmf/code/plugins/Parallel/CMakeLists.txt`
+> 3. `cmake -S tmf/code -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DSINGLES_BUILD_TESTS=OFF`
+> 4. `cmake --build build --config Release --parallel`
+> 5. Si une erreur de compilation apparaît, corrige-la sans changer le son ni l'interface, et relance.
+> 6. Signe en ad hoc : `codesign --force --deep -s - <chaque .vst3/.component/.app>` trouvés dans `build/plugins/*_artefacts/Release`.
+> 7. Copie les `.vst3` dans `~/Library/Audio/Plug-Ins/VST3`, les `.component` dans `~/Library/Audio/Plug-Ins/Components`, puis `xattr -dr com.apple.quarantine` sur chacun.
+> 8. Lance `auval -a` pour vérifier que Logic voit les AU.
+> 9. Zippe le tout (`ditto -c -k`) avec `mac/Installer.command` et `mac/LISEZ-MOI.txt` pour les autres testeurs.
 
-Prérequis : Xcode (App Store) et CMake (`brew install cmake`). Prompt à donner à Claude Code dans ce dossier :
+## Méthode B : compiler sur GitHub (sans Mac)
 
-> Compile ce projet pour Mac en suivant `.github/workflows/mac.yml` : clone JUCE au commit indiqué dans `Krysalys/JUCE`, ajoute le format AU, compile en Release (arm64 + x86_64), puis installe les .vst3 dans ~/Library/Audio/Plug-Ins/VST3 et les .component dans ~/Library/Audio/Plug-Ins/Components. Corrige les erreurs de compilation propres au Mac sans changer le son ni l'interface.
+1. Sur GitHub : onglet **Actions** > **Build Mac** > **Run workflow**.
+2. Attends la coche verte (15-30 min), ouvre le run, télécharge l'artefact `Fables-x-The-Mix-Mac`.
+3. Si le job reste bloqué (« capacity constraints »), édite `.github/workflows/mac.yml`, ligne `runs-on:`, essaie `macos-15`, `macos-14` ou `macos-15-intel`.
+4. Attention : sur un repo privé, les minutes Mac coûtent des crédits. Sur un repo **public**, elles sont gratuites.
+
+## Installer (pour les testeurs)
+
+1. Dézippe, clic droit sur `Installer.command` > **Ouvrir**.
+2. Si macOS bloque : Terminal, `xattr -dr com.apple.quarantine ~/Downloads/Fables*`, puis relance.
+3. Relance Logic/Ableton : les plugins s'appellent « TM … » et « PARALLEL ».
