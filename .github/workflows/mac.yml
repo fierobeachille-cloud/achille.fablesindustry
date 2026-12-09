@@ -2,7 +2,7 @@ name: Build Mac
 on: [push, workflow_dispatch]
 jobs:
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: JUCE 9.0.4 (meme commit que Chrysalis)
