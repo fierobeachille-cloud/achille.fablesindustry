@@ -95,10 +95,12 @@ if ($old.Count -gt 0) {
 }
 
 New-Item -ItemType Directory -Force $dest | Out-Null
+$failed = 0
 foreach ($p in $new) {
-    Copy-Item -LiteralPath $p.FullName -Destination $dest -Recurse -Force
-    Write-Host ("  installe : " + $p.Name)
+    try { Copy-Item -LiteralPath $p.FullName -Destination $dest -Recurse -Force -ErrorAction Stop; Write-Host ("  installe : " + $p.Name) }
+    catch { $failed++; Write-Host ("  ECHEC : " + $p.Name + " (" + $_.Exception.Message + ")") -ForegroundColor Red }
 }
 Write-Host ""
+if ($failed -gt 0) { Write-Host ("" + $failed + " plugins non installes : ferme le DAW et relance Installer.cmd (en repondant Oui a Windows).") -ForegroundColor Red; return }
 Write-Host ("Termine : " + $new.Count + " plugins dans " + $dest) -ForegroundColor Green
 Write-Host "Relance le scan des plugins dans ton DAW : ils sont sous Fables Audio."
