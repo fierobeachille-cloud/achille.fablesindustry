@@ -19,7 +19,7 @@ Ouvre Claude Code dans le dossier du repo cloné et colle ce prompt :
 > 6. Signe en ad hoc : `codesign --force --deep -s - <chaque .vst3/.component/.app>` trouvés dans `build/plugins/*_artefacts/Release`.
 > 7. Copie les `.vst3` dans `~/Library/Audio/Plug-Ins/VST3`, les `.component` dans `~/Library/Audio/Plug-Ins/Components`, puis `xattr -dr com.apple.quarantine` sur chacun.
 > 8. Lance `auval -a` pour vérifier que Logic voit les AU.
-> 9. Zippe le tout (`ditto -c -k`) avec `mac/Installer.command` et `mac/LISEZ-MOI.txt` pour les autres testeurs.
+> 9. Zippe le tout (`ditto -c -k`) avec `mac/Installer.command`, `mac/Desinstaller.command`, `mac/common.sh` et `mac/LISEZ-MOI.txt` pour les autres testeurs.
 
 ## Méthode B : compiler sur GitHub (sans Mac)
 
@@ -30,6 +30,6 @@ Ouvre Claude Code dans le dossier du repo cloné et colle ce prompt :
 
 ## Installer (pour les testeurs)
 
-1. Dézippe, clic droit sur `Installer.command` > **Ouvrir**.
+1. Dézippe, clic droit sur `Installer.command` > **Ouvrir**. Il propose de supprimer les anciennes versions avant d'installer (mise à jour propre). `Desinstaller.command` enlève toute la suite.
 2. Si macOS bloque : Terminal, `xattr -dr com.apple.quarantine ~/Downloads/Fables*`, puis relance.
 3. Relance Logic/Ableton : les plugins s'appellent « TM … » et « PARALLEL ».

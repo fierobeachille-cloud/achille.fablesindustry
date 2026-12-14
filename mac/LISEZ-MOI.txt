@@ -1,7 +1,14 @@
 Fables x The Mix - version de test Mac (Apple Silicon et Intel, macOS 11+)
 
-1. Clic droit sur Installer.command > Ouvrir > Ouvrir (premiere fois seulement, macOS demande confirmation).
-2. Relancer le DAW. Logic : AU. Ableton, Reaper, Cubase : VST3.
+INSTALLER / METTRE A JOUR
+1. Fermer le DAW.
+2. Clic droit sur Installer.command > Ouvrir > Ouvrir (premiere fois seulement, macOS demande confirmation).
+3. Si d'anciennes versions sont trouvees, la liste s'affiche : Entree = les supprimer avant d'installer (conseille).
+4. Relancer le DAW. Logic : AU. Ableton, Reaper, Cubase : VST3.
 Les .app = versions autonomes, a lancer avec clic droit > Ouvrir.
+
+DESINSTALLER
+Clic droit sur Desinstaller.command > Ouvrir : liste tous les plugins de la suite, "o" puis Entree pour tout supprimer.
+Seuls les plugins de cette suite sont touches.
 
 Si macOS bloque encore : Terminal, taper   xattr -dr com.apple.quarantine   puis glisser le dossier, Entree.

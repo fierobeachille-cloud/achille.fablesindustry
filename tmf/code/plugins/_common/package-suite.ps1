@@ -1,4 +1,4 @@
-# Fabrique le zip de toute la suite The Mix x Fables (Windows) : PARALLEL, Fragmentz / Ekoz / Reflekt, Throwz et les 16 plugins seuls.
+﻿# Fabrique le zip de toute la suite The Mix x Fables (Windows) : PARALLEL, Fragmentz / Ekoz / Reflekt, Throwz et les 16 plugins seuls.
 # Source : code\build16 (Release, construit au préalable). Sortie : THE MIX x FABLES\livraison\<nom>.zip
 $ErrorActionPreference = "Stop"
 $code = Resolve-Path (Join-Path $PSScriptRoot "..\..")
@@ -27,11 +27,14 @@ foreach ($n in $names) {
     Copy-Item $exe.FullName "$stage\Standalone\TM $($exe.Name)"
 }
 
-# Installateur : copie les VST3 dans C:\Program Files\Common Files\VST3\The Mix x Fables (droits administrateur).
-# Pas de bloc entre parenthèses : un chemin contenant ')' (ex. '(Windows)') casserait le script.
-@'
+# Installateur et desinstallateur : deux lanceurs .cmd (droits administrateur) autour de outils\setup.ps1
+# (suite-setup.ps1). L'installeur propose d'abord de supprimer les anciennes versions (mise a jour propre).
+# Pas de bloc entre parentheses : un chemin contenant ')' (ex. '(Windows)') casserait le script.
+New-Item -ItemType Directory -Force "$stage\outils" | Out-Null
+Copy-Item (Join-Path $PSScriptRoot "suite-setup.ps1") "$stage\outils\setup.ps1"
+$launcher = @'
 @echo off
-rem Installe les 21 plugins VST3 de ce dossier dans C:\Program Files\Common Files\VST3\The Mix x Fables (autorisation administrateur demandee).
+rem __TITLE__ (autorisation administrateur demandee).
 if "%~1"=="--admin" goto run
 fltmc >nul 2>&1
 if not errorlevel 1 goto run
@@ -41,24 +44,34 @@ exit /b
 
 :run
 set "HERE=%~dp0"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$dest = Join-Path $env:CommonProgramFiles 'VST3\The Mix x Fables'; New-Item -ItemType Directory -Force $dest | Out-Null; $src = Join-Path $env:HERE 'VST3'; $found = Get-ChildItem -LiteralPath $src -Directory -Filter '*.vst3' -ErrorAction SilentlyContinue; if (-not $found) { Write-Host ('Aucun plugin trouve dans ' + $src + ' : dezippe d''abord le dossier.') } else { foreach ($p in $found) { Copy-Item -LiteralPath $p.FullName -Destination $dest -Recurse -Force; Write-Host ('Installe : ' + $p.Name) }; Write-Host ''; Write-Host ('Dossier : ' + $dest); Write-Host 'Relance le scan des plugins dans ton DAW.' }"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%HERE%outils\setup.ps1" -Mode __MODE__ -Source "%HERE%."
 echo.
 pause
-'@ | Set-Content -Encoding ascii "$stage\Installer.cmd"
+'@
+$launcher.Replace("__TITLE__", "Installe ou met a jour les plugins Fables x The Mix, en supprimant si tu veux les anciennes versions").Replace("__MODE__", "install") |
+    Set-Content -Encoding ascii "$stage\Installer.cmd"
+$launcher.Replace("__TITLE__", "Desinstalle tous les plugins Fables x The Mix, toutes versions").Replace("__MODE__", "uninstall") |
+    Set-Content -Encoding ascii "$stage\Desinstaller.cmd"
 
 @"
-FABLES AUDIO x THE MIX - Suite complete v$version, Windows 64 bits (21 plugins)
+FABLES AUDIO x THE MIX - Suite complete v$version, Windows 64 bits ($($names.Count) plugins)
 
 PARALLEL (rack vocal parallele), Fragmentz (EQ), Ekoz (delay), Reflekt (reverb), Throwz (throws de voix),
 Chorus, Phaser, Flanger, Pumper, Modulation, Doubler, Stereo Width, Distortion,
 Bitcrusher, Lo-Fi, HalfTime, Reverse, Pitch Shift, Granular, Splinter, Mutation.
 
-1. Dezipper le dossier.
-2. Double-cliquer sur Installer.cmd, puis repondre "Oui" a Windows (droits administrateur).
-3. Relancer le scan des plugins dans le DAW : ils apparaissent sous "Fables Audio".
+INSTALLER / METTRE A JOUR
+1. Fermer le DAW.
+2. Dezipper le dossier (clic droit > Extraire tout).
+3. Double-cliquer sur Installer.cmd, repondre "Oui" a Windows.
+4. Si d'anciennes versions sont trouvees, la liste s'affiche : Entree = les supprimer avant d'installer (conseille).
+5. Relancer le scan des plugins dans le DAW : ils apparaissent sous "Fables Audio".
+
+DESINSTALLER
+Double-cliquer sur Desinstaller.cmd : liste tous les plugins de la suite (toutes versions), "o" puis Entree pour tout
+supprimer. Seuls les plugins de cette suite sont touches.
 
 Sans DAW : les versions autonomes sont dans Standalone\ (double-clic).
-Installation a la main : copier les dossiers de VST3\ dans C:\Program Files\Common Files\VST3.
 "@ | Set-Content -Encoding utf8 "$stage\LISEZ-MOI.txt"
 
 $zip = "$stage.zip"
