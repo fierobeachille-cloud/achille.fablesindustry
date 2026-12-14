@@ -1,4 +1,4 @@
-# Fabrique le zip de toute la suite The Mix x Fables (Windows) : PARALLEL, Fragmentz / Ekoz / Reflekt et les 16 plugins seuls.
+# Fabrique le zip de toute la suite The Mix x Fables (Windows) : PARALLEL, Fragmentz / Ekoz / Reflekt, Throwz et les 16 plugins seuls.
 # Source : code\build16 (Release, construit au préalable). Sortie : THE MIX x FABLES\livraison\<nom>.zip
 $ErrorActionPreference = "Stop"
 $code = Resolve-Path (Join-Path $PSScriptRoot "..\..")
@@ -7,7 +7,7 @@ $version = (Get-Content (Join-Path $code "VERSION") -TotalCount 1).Trim()
 $name = "Fables x The Mix - Suite complete v$version (Windows)"
 $out = Join-Path $code "..\livraison"
 $stage = Join-Path $out $name
-$names = "Parallel","Fragmentz","Ekoz","Reflekt",
+$names = "Parallel","Fragmentz","Ekoz","Reflekt","Throwz",
          "Chorus","Phaser","Flanger","Pumper","Modulation","Doubler","StereoWidth","Distortion",
          "Bitcrusher","LoFi","HalfTime","Reverse","PitchShift","Granular","Splinter","Mutation"
 
@@ -31,7 +31,7 @@ foreach ($n in $names) {
 # Pas de bloc entre parenthèses : un chemin contenant ')' (ex. '(Windows)') casserait le script.
 @'
 @echo off
-rem Installe les 20 plugins VST3 de ce dossier dans C:\Program Files\Common Files\VST3\The Mix x Fables (autorisation administrateur demandee).
+rem Installe les 21 plugins VST3 de ce dossier dans C:\Program Files\Common Files\VST3\The Mix x Fables (autorisation administrateur demandee).
 if "%~1"=="--admin" goto run
 fltmc >nul 2>&1
 if not errorlevel 1 goto run
@@ -47,9 +47,9 @@ pause
 '@ | Set-Content -Encoding ascii "$stage\Installer.cmd"
 
 @"
-FABLES AUDIO x THE MIX - Suite complete v$version, Windows 64 bits (20 plugins)
+FABLES AUDIO x THE MIX - Suite complete v$version, Windows 64 bits (21 plugins)
 
-PARALLEL (rack vocal parallele), Fragmentz (EQ), Ekoz (delay), Reflekt (reverb),
+PARALLEL (rack vocal parallele), Fragmentz (EQ), Ekoz (delay), Reflekt (reverb), Throwz (throws de voix),
 Chorus, Phaser, Flanger, Pumper, Modulation, Doubler, Stereo Width, Distortion,
 Bitcrusher, Lo-Fi, HalfTime, Reverse, Pitch Shift, Granular, Splinter, Mutation.
 

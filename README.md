@@ -1,6 +1,6 @@
 # Fables x The Mix : plugins pour Mac (à compiler)
 
-Contenu : PARALLEL + la suite The Mix (code dans `tmf/code`, DSP partagé dans `Calyx/source/dsp`).
+Contenu : PARALLEL + la suite The Mix (dont Throwz) (code dans `tmf/code`, DSP partagé dans `Calyx/source/dsp`).
 Formats produits : VST3, AU (Logic) et Standalone, binaire universel (Apple Silicon + Intel).
 Pas d'AAX/Pro Tools : il faut le programme développeur Avid et la signature PACE.
 
