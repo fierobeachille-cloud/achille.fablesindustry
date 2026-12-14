@@ -27,14 +27,31 @@ ThrowPad::ThrowPad (ThrowzProcessor& p) : processor (p)
 
 void ThrowPad::setThrow (bool on) { setParam (processor.getState(), "throw", on); }
 
-void ThrowPad::mouseDown (const juce::MouseEvent&)
+void ThrowPad::setKill (bool on)
+{
+    killDown = on;
+    setParam (processor.getState(), "kill", on);
+}
+
+void ThrowPad::mouseDown (const juce::MouseEvent& e)
 {
     auto& st = processor.getState();
+    if (e.mods.isPopupMenu())
+    {
+        setThrow (false);
+        setKill (true);   // clic droit maintenu = KILL
+        return;
+    }
     setThrow (isOn (st, "latch") ? ! isOn (st, "throw") : true);
 }
 
 void ThrowPad::mouseUp (const juce::MouseEvent&)
 {
+    if (killDown)
+    {
+        setKill (false);
+        return;
+    }
     if (! isOn (processor.getState(), "latch"))
         setThrow (false);
 }
@@ -97,7 +114,7 @@ void ThrowPad::paint (juce::Graphics& g)
 
     g.setFont (Mix::Fonts::text (11.5f, 500));
     g.setColour (Mix::off);
-    g.drawText (isOn (st, "latch") ? "clic : throw on / off" : "maintenir le clic pour envoyer  -  automation : Throw",
+    g.drawText (juce::String (isOn (st, "latch") ? "clic : throw on / off" : "maintenir le clic : throw") + "   -   clic droit : kill",
                 r.reduced (12.0f, 8.0f).removeFromBottom (14.0f), juce::Justification::centred);
 
     g.setColour (throwing ? Mix::lime : Mix::line);
@@ -105,10 +122,84 @@ void ThrowPad::paint (juce::Graphics& g)
 }
 
 //==============================================================================
+Dropdown::Dropdown (juce::String labelText, juce::StringArray items, std::function<int()> getter, std::function<void (int)> setter)
+    : label (labelText.toUpperCase()), choices (items), get (std::move (getter)), set (std::move (setter))
+{
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    setTitle (labelText);
+}
+
+void Dropdown::paint (juce::Graphics& g)
+{
+    const auto r = getLocalBounds().toFloat().reduced (1.0f);
+    const auto radius = juce::jmin (r.getHeight() * 0.5f, 10.0f);
+    g.setColour (isMouseOver() ? Mix::raised.brighter (0.1f) : Mix::raised);
+    g.fillRoundedRectangle (r, radius);
+    g.setColour (Mix::line.brighter (0.2f));
+    g.drawRoundedRectangle (r, radius, 1.2f);
+
+    auto area = getLocalBounds().reduced (12, 0);
+    auto chevron = area.removeFromRight (12).toFloat().withSizeKeepingCentre (10.0f, 6.0f);
+    juce::Path p;
+    p.startNewSubPath (chevron.getX(), chevron.getY());
+    p.lineTo (chevron.getCentreX(), chevron.getBottom());
+    p.lineTo (chevron.getRight(), chevron.getY());
+    g.setColour (Mix::lime);
+    g.strokePath (p, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+    const auto fLabel = Mix::Fonts::label (11.5f);
+    const auto wLabel = (int) std::ceil (juce::GlyphArrangement::getStringWidth (fLabel, label));
+    g.setColour (Mix::muted);
+    g.setFont (fLabel);
+    if (label.isNotEmpty())
+        g.drawText (label, area.removeFromLeft (wLabel + 8), juce::Justification::centredLeft);
+    g.setColour (Mix::white);
+    g.setFont (Mix::Fonts::label (15.0f));
+    g.drawFittedText (choices[juce::jlimit (0, choices.size() - 1, get())].toUpperCase(), area, juce::Justification::centredLeft, 1, 0.8f);
+}
+
+void Dropdown::mouseDown (const juce::MouseEvent&)
+{
+    juce::PopupMenu menu;
+    const int current = get();
+    for (int i = 0; i < choices.size(); ++i)
+        menu.addItem (i + 1, choices[i], true, i == current);
+    juce::Component::SafePointer<Dropdown> safe (this);
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMinimumWidth (getWidth()),
+                        [safe] (int r)
+                        {
+                            if (safe != nullptr && r > 0)
+                            {
+                                safe->set (r - 1);
+                                safe->repaint();
+                            }
+                        });
+}
+
+//==============================================================================
 ThrowzEditor::ThrowzEditor (ThrowzProcessor& p)
-    : AudioProcessorEditor (p), processor (p), pad (p), modeRow (p.getState(), "mode"),
+    : AudioProcessorEditor (p), processor (p), pad (p),
+      modeMenu ("Mode", { "Plate", "Hall", "Cloud", "Echo", "Ping-pong", "Echo + Verb" },
+                [&p] { return juce::roundToInt (p.getState().getRawParameterValue ("mode")->load()); },
+                [&p] (int i)
+                {
+                    if (auto* prm = p.getState().getParameter ("mode"))
+                    {
+                        prm->beginChangeGesture();
+                        prm->setValueNotifyingHost (prm->convertTo0to1 ((float) i));
+                        prm->endChangeGesture();
+                    }
+                }),
+      // Déclenchement : Tenir (clic tenu), Latch (un clic allume, un autre éteint), Toujours (envoi permanent).
+      triggerMenu ({}, { "Tenir", "Latch", "Toujours" },
+                   [&p] { return isOn (p.getState(), "always") ? 2 : isOn (p.getState(), "latch") ? 1 : 0; },
+                   [&p] (int i)
+                   {
+                       setParam (p.getState(), "latch", i == 1);
+                       setParam (p.getState(), "always", i == 2);
+                   }),
       time (p.getState(), "division", "Time"), length (p.getState(), "length", "Length"), lowCut (p.getState(), "lowcut", "Low cut"),
-      highCut (p.getState(), "highcut", "High cut"), duck (p.getState(), "duck", "Duck"), width (p.getState(), "width", "Width"),
+      highCut (p.getState(), "highcut", "High cut"), duck (p.getState(), "duck", "Duck"),
       swell (p.getState(), "swell", "Swell"), level (p.getState(), "level", "Level", true), dryCut (p.getState(), "drycut", "Dry cut")
 {
     setLookAndFeel (&look);
@@ -130,48 +221,27 @@ ThrowzEditor::ThrowzEditor (ThrowzProcessor& p)
                             [safe] (int r) { if (safe != nullptr && r > 0) safe->processor.loadPreset (r - 1); });
     };
 
-    const std::pair<juce::TextButton*, const char*> toggles[] { { &latchButton, "latch" }, { &alwaysButton, "always" },
-                                                                { &reverseButton, "reverse" }, { &holdButton, "hold" } };
-    for (const auto& [b, id] : toggles)
+    for (const auto& [b, id] : { std::pair<juce::TextButton*, const char*> { &reverseButton, "reverse" }, { &holdButton, "hold" } })
     {
         b->setClickingTogglesState (true);
         attachments.push_back (std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (p.getState(), id, *b));
     }
-    latchButton.setTooltip ("Un clic sur THROW l'allume, un autre l'éteint");
-    alwaysButton.setTooltip ("Envoi permanent : effet classique, sans throw");
     reverseButton.setTooltip ("Retourne la traîne : elle monte jusqu'au temps suivant");
     holdButton.setTooltip ("Fige la traîne");
-    killButton.setTooltip ("Coupe la traîne net");
-    killButton.onStateChange = [this]
-    {
-        const bool down = killButton.getState() == juce::Button::buttonDown;
-        if (down != killDown)
-        {
-            killDown = down;
-            setParam (processor.getState(), "kill", down);
-        }
-    };
 
-    for (auto* c : std::initializer_list<juce::Component*> { &presetBar, &pad, &modeRow, &latchButton, &alwaysButton, &reverseButton,
-                                                            &holdButton, &killButton, &time, &length, &lowCut, &highCut, &duck,
-                                                            &width, &swell, &level, &dryCut })
+    for (auto* c : std::initializer_list<juce::Component*> { &presetBar, &pad, &modeMenu, &triggerMenu, &reverseButton, &holdButton,
+                                                            &time, &length, &lowCut, &highCut, &duck, &swell, &level, &dryCut })
         content.addAndMakeVisible (c);
 
     presetBar.setBounds (14, 48, baseW - 28, 76);
-    pad.setBounds (20, 134, baseW - 40, 184);
-    modeRow.setBounds (20, 328, baseW - 40, 26);
-    {
-        const int n = 5, gap = 6, w = (baseW - 40 - gap * (n - 1)) / n;
-        int x = 20;
-        for (auto* b : { &latchButton, &alwaysButton, &reverseButton, &holdButton, &killButton })
-        {
-            b->setBounds (x, 362, w, 26);
-            x += w + gap;
-        }
-    }
-    const int kw = (baseW - 40) / 6;
+    pad.setBounds (20, 134, baseW - 40, 212);
+    modeMenu.setBounds (20, 358, 136, 32);
+    triggerMenu.setBounds (162, 358, 98, 32);
+    reverseButton.setBounds (266, 358, 72, 32);
+    holdButton.setBounds (344, 358, 56, 32);
+    const int kw = (baseW - 40) / 5;
     int i = 0;
-    for (auto* k : { &time, &length, &lowCut, &highCut, &duck, &width })
+    for (auto* k : { &time, &length, &lowCut, &highCut, &duck })
         k->setBounds (20 + kw * i++, 402, kw, 92);
     swell.setBounds (16, 530, 92, 96);
     level.setBounds ((baseW - 132) / 2, 506, 132, 132);
@@ -186,12 +256,7 @@ ThrowzEditor::ThrowzEditor (ThrowzProcessor& p)
     startTimerHz (20);
 }
 
-ThrowzEditor::~ThrowzEditor()
-{
-    if (killDown)
-        setParam (processor.getState(), "kill", false);
-    setLookAndFeel (nullptr);
-}
+ThrowzEditor::~ThrowzEditor() { setLookAndFeel (nullptr); }
 
 void ThrowzEditor::resized()
 {
@@ -231,7 +296,8 @@ void ThrowzEditor::timerCallback()
     const int idx = processor.getPresetIndex();
     presetBar.setPreset (factoryPresets()[(size_t) juce::jlimit (0, ThrowzProcessor::getNumPresets() - 1, idx)].name,
                          idx, ThrowzProcessor::getNumPresets(), processor.isModifiedFromPreset());
-    modeRow.refresh();
+    modeMenu.repaint();
+    triggerMenu.repaint();
     const float scale = (float) getWidth() / (float) baseW;
     repaint (juce::Rectangle<int> (100, level.getBottom(), 220, 26).toFloat().transformedBy (juce::AffineTransform::scale (scale)).getSmallestIntegerContainer());
 }

@@ -1,18 +1,18 @@
 #pragma once
 
 #include "ThrowzProcessor.h"
-#include "Reflekt/ReflektEditor.h"   // rfk::ChoiceRow
 #include "single/Widgets.h"
 
-// Fenêtre de Throwz (squelette de famille, comme Reflekt) : preset en grand, le pad THROW (tenir = envoyer, ou un clic
-// en LATCH), le retour en direct derrière lui, les six modes, les commutateurs (Latch, Always, Reverse, Hold, Kill),
-// six réglages fins, puis Swell, Level et Dry cut.
+// Fenêtre de Throwz (squelette de famille, comme Reflekt), version simplifiée : preset en grand, le pad THROW (tenir =
+// envoyer, clic droit = KILL), le retour en direct derrière lui ; une ligne : menu Mode, menu Déclenchement (Tenir,
+// Latch, Toujours), Reverse, Hold ; cinq réglages fins, puis Swell, Level et Dry cut.
 namespace thz
 {
     class ThrowPad : public juce::Component, private juce::Timer
     {
     public:
         explicit ThrowPad (ThrowzProcessor& p);
+        ~ThrowPad() override { if (killDown) setKill (false); }
         void paint (juce::Graphics&) override;
         void mouseDown (const juce::MouseEvent&) override;
         void mouseUp (const juce::MouseEvent&) override;
@@ -20,10 +20,27 @@ namespace thz
     private:
         void timerCallback() override;
         void setThrow (bool on);
+        void setKill (bool on);
         ThrowzProcessor& processor;
+        bool killDown = false;
         std::array<float, 96> history {};
         int head = 0;
         float send = 0.0f;
+    };
+
+    // Menu déroulant compact : « NOM  valeur ▾ ». Un clic ouvre la liste des choix (coché = choix en cours).
+    class Dropdown : public juce::Component
+    {
+    public:
+        Dropdown (juce::String labelText, juce::StringArray items, std::function<int()> getter, std::function<void (int)> setter);
+        void paint (juce::Graphics&) override;
+        void mouseDown (const juce::MouseEvent&) override;
+
+    private:
+        juce::String label;
+        juce::StringArray choices;
+        std::function<int()> get;
+        std::function<void (int)> set;
     };
 }
 
@@ -47,11 +64,10 @@ private:
     juce::Component content;
     Mix::PresetBar presetBar;
     thz::ThrowPad pad;
-    rfk::ChoiceRow modeRow;
-    juce::TextButton latchButton { "Latch" }, alwaysButton { "Always" }, reverseButton { "Reverse" }, holdButton { "Hold" }, killButton { "Kill" };
+    thz::Dropdown modeMenu, triggerMenu;
+    juce::TextButton reverseButton { "Reverse" }, holdButton { "Hold" };
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> attachments;
-    Mix::Knob time, length, lowCut, highCut, duck, width, swell, level, dryCut;
-    bool killDown = false;
+    Mix::Knob time, length, lowCut, highCut, duck, swell, level, dryCut;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ThrowzEditor)
 };
