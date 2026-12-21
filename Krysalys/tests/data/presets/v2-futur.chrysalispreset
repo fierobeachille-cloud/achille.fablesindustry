@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ChrysalisPreset formatVersion="99" pluginVersion="2.0.0" name="Future Rose" category="Melody" tags="melody texture" author="Test" uuid="3f1c0f6e-0000-4000-8000-000000000002" futureAttribute="kept" created="2027-01-01T00:00:00.000Z">
+  <Chain order="chimera chorus reverb"/>
+  <Global><Param id="amount" value="80"/></Global>
+  <Effect id="chimera" on="1" visible="1" mode="Bloom"><Param id="depth" value="50"/></Effect>
+  <Effect id="chorus" on="1" visible="1" mode="Wide"><Param id="futureknob" value="7"/><Param id="mix" value="45"/></Effect>
+  <Effect id="reverb" on="1" visible="1" mode="Hall"/>
+  <FutureBlock note="kept"/>
+</ChrysalisPreset>

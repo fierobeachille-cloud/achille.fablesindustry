@@ -28,6 +28,10 @@ Ouvre Claude Code dans le dossier du repo cloné et colle ce prompt :
 3. Si le job reste bloqué (« capacity constraints »), édite `.github/workflows/mac.yml`, ligne `runs-on:`, essaie `macos-15`, `macos-14` ou `macos-15-intel`.
 4. Attention : sur un repo privé, les minutes Mac coûtent des crédits. Sur un repo **public**, elles sont gratuites.
 
+## Krysalys (Chrysalis)
+
+Le rack d'effets a son propre dossier : `Krysalys/`. Zip Windows prêt à installer dans `Krysalys/windows`, script Mac `Krysalys/build-mac.sh`, mode d'emploi dans `Krysalys/README.md`.
+
 ## Installer (pour les testeurs)
 
 1. Dézippe, clic droit sur `Installer.command` > **Ouvrir**. Il propose de supprimer les anciennes versions avant d'installer (mise à jour propre). `Desinstaller.command` enlève toute la suite.

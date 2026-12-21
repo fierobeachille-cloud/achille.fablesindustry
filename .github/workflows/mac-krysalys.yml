@@ -1,0 +1,12 @@
+name: Build Mac Krysalys
+on: [workflow_dispatch]   # jamais automatique : les minutes Mac sont payantes sur un depot prive
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler, tester, zipper
+        working-directory: Krysalys
+        run: ./build-mac.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Chrysalis-Mac, path: Krysalys/dist/*.zip }

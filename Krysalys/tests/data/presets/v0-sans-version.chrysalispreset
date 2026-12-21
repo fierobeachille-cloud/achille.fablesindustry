@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ChrysalisPreset name="Old Fern" category="Bass" tags="bass" author="Test" uuid="3f1c0f6e-0000-4000-8000-000000000001">
+  <Chain order="dist chorus"/>
+  <Effect id="dist" on="1" visible="1" mode="Warm">
+    <Param id="drive" value="42"/>
+  </Effect>
+  <Effect id="chorus" on="1" visible="1" mode="Lush">
+    <Param id="mix" value="33"/>
+  </Effect>
+</ChrysalisPreset>

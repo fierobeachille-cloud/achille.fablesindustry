@@ -1,0 +1,5 @@
+JUCE/
+build/
+build-dev/
+build-mac/
+dist/
