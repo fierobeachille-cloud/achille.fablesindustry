@@ -1,0 +1,40 @@
+﻿SYBIL - Fables Audio
+Dé-esseur pour voix seule. Version de test, à ne pas diffuser.
+Windows 64 bits, VST3 (FL Studio, Ableton Live, Cubase, Reaper...).
+
+INSTALLER
+1. Ferme ton logiciel de musique.
+2. Double-clique sur « Installer Sybil ».
+3. Windows affiche « Windows a protégé votre ordinateur » ?
+   Clique sur « Informations complémentaires », puis « Exécuter quand même ».
+   (L'installateur n'est pas signé.)
+4. Windows demande une autorisation : clique sur Oui.
+5. Dans FL Studio : Options > Manage plugins > Find installed plugins, et attends la fin.
+
+Il faut Windows 10 ou 11 en 64 bits. Pas de version Mac.
+
+UTILISER
+1. Mets Sybil sur la piste de voix, avant les compresseurs si possible.
+2. Clique sur ÉCOUTER et lance la lecture sur un passage avec des S (10 à 30 secondes).
+   Pendant l'écoute, le son n'est pas modifié.
+3. Règle DOSE. « Le retiré » fait entendre seulement ce qui est enlevé.
+4. « Avancé » ouvre les autres réglages :
+   - Transitoires : attaques (T, K, P) et clics de bouche. À monter si un début de mot reste trop dur.
+   - Sensibilité : plus haut, repère aussi les cas douteux.
+   - Baisse max : baisse la plus forte permise.
+   - Focus : 0 % baisse tout le son du S, 100 % seulement ses fréquences les plus fortes.
+   - Fondu : durée du fondu autour de chaque son baissé.
+Nouvelle voix ou nouveau micro : clique sur RÉÉCOUTER.
+
+À SAVOIR
+- Retard de 120 ms, compensé par le logiciel : pour le mixage, pas pour enregistrer avec retour.
+- Prévu pour une voix seule, pas pour un mix.
+- Respirations et P graves : pas de traitement dédié.
+
+DÉSINSTALLER
+Ferme ton logiciel de musique et supprime le dossier C:\Program Files\Common Files\VST3\Sybil.vst3.
+
+RETOURS UTILES
+Le fichier audio, le moment exact (minutes:secondes) et les réglages utilisés.
+
+Polices Big Shoulders Display et Figtree : licence SIL OFL 1.1.
